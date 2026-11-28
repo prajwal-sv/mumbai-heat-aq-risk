@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 KEEP_WORDS = ["Mumbai"]        # name must contain one of these (add "Thane" to include Thane)
-DROP_WORDS = ["Navi Mumbai"]   # ...and none of these (set to [] to include Navi Mumbai)
+DROP_WORDS = []   # ...and none of these (set to [] to include Navi Mumbai)
 MAX_AGE_DAYS = 7               # must have reported in the last 7 days
 
 with open("data/raw/openaq_locations_mumbai.json", encoding="utf-8") as f:

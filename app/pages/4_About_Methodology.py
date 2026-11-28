@@ -5,7 +5,7 @@ st.title("About & Methodology")
 
 st.header("What this app does")
 st.markdown("""
-Shows PM2.5, PM10 and temperature from 23 monitoring stations in Mumbai, with charts, a map, and a test of
+Shows PM2.5, PM10 and temperature from 28 monitoring stations in Mumbai and Navi Mumbai, with charts, a map, and a test of
 whether a simple model can forecast next-day PM2.5. Every card and chart shows its source and how fresh it is.
 """)
 
@@ -21,9 +21,9 @@ st.markdown("""
 - **Credit:** data come from OpenAQ and the original providers and operators (CPCB, MPCB, BMC, IITM). OpenAQ
   says it only ingests openly licensed data and asks users to credit both OpenAQ and the original source. We have not
   yet read each provider's own terms.
-- **Stations used:** 23 Mumbai stations that were still reporting in the last 7 days and have PM2.5 and PM10 sensors.
-  Navi Mumbai, Thane, Mira-Bhayandar and stations that stopped reporting were left out.
-- **Period:** daily data from 19 Feb 2025 to 12 Nov 2026, about 21 months.
+- **Stations used:** 28 Mumbai and Navi Mumbai stations that were reporting in the last 7 days and have PM2.5 and PM10 sensors.
+  Thane, Mira-Bhayandar and stations that stopped reporting were left out. The forecast test uses only the 23 Mumbai stations.
+- **Period:** daily data from 19 Feb 2025 to 27 Nov 2026, about 21 months.
 """)
 
 st.header("Time and freshness")
@@ -89,7 +89,7 @@ st.markdown("""
 - About 21 months of data and only one winter.
 - The test period (1 July to 12 November 2026) is mostly monsoon and contains no winter.
 - The 1 July split date is our own choice, and we did not try other dates.
-- 23 stations are not the whole city.
+- 28 stations do not cover every area.
 - Model patterns show links, not causes. Correlation is not causation.
 - Not built yet: the question-and-answer assistant and the risk indicator.
 """)

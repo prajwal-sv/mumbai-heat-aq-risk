@@ -274,5 +274,65 @@
       "pm25": 12238603,
       "temperature": 12238606
     }
+  },
+  "loc6943": {
+    "location_id": 6943,
+    "name": "Mahape, Navi Mumbai - MPCB",
+    "operator": "MPCB",
+    "lat": 19.1135051,
+    "lon": 73.008978,
+    "sensors": {
+      "pm10": 12235904,
+      "pm25": 12235905,
+      "temperature": 12235908
+    }
+  },
+  "loc3409471": {
+    "location_id": 3409471,
+    "name": "Sector-2E Kalamboli, Navi Mumbai - MPCB",
+    "operator": "MPCB",
+    "lat": 19.02579,
+    "lon": 73.10297,
+    "sensors": {
+      "pm10": 12238275,
+      "pm25": 12238276,
+      "temperature": 12238279
+    }
+  },
+  "loc3409475": {
+    "location_id": 3409475,
+    "name": "Tondare-Taloja, Navi Mumbai - MPCB",
+    "operator": "MPCB",
+    "lat": 19.063,
+    "lon": 73.1209,
+    "sensors": {
+      "pm10": 12238311,
+      "pm25": 12238312,
+      "temperature": 12238315
+    }
+  },
+  "loc3409477": {
+    "location_id": 3409477,
+    "name": "Kopripada-Vashi, Navi Mumbai - MPCB",
+    "operator": "MPCB",
+    "lat": 19.090337,
+    "lon": 73.014232,
+    "sensors": {
+      "pm10": 12238329,
+      "pm25": 12238330,
+      "temperature": 12238333
+    }
+  },
+  "loc3409487": {
+    "location_id": 3409487,
+    "name": "Sanpada, Navi Mumbai - MPCB",
+    "operator": "MPCB",
+    "lat": 19.0575752,
+    "lon": 73.0151367,
+    "sensors": {
+      "pm10": 12243948,
+      "pm25": 12243949,
+      "temperature": 12243952
+    }
   }
 }

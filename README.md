@@ -1,6 +1,6 @@
 # Mumbai Heat & Air Quality Risk Intelligence
 
-A Streamlit dashboard for 23 monitoring stations in Mumbai. It shows the latest PM2.5, PM10 and temperature with a source and a freshness label on every card and chart. It also has historical charts, a station map, a data-quality page, and an honest test of whether simple models can forecast next-day PM2.5 better than "tomorrow = today".
+A Streamlit dashboard for 28 monitoring stations in Mumbai and Navi Mumbai. It shows the latest PM2.5, PM10 and temperature with a source and a freshness label on every card and chart. It also has historical charts, a station map, a data-quality page, and an honest test of whether simple models can forecast next-day PM2.5 better than "tomorrow = today".
 
 **Live app:** TODO (paste the link after deployment)
 **Screenshot:** TODO (add a screenshot or GIF of the Home and Map pages)
@@ -30,7 +30,7 @@ No model clearly beat the simplest forecast, "tomorrow's PM2.5 = today's PM2.5".
 - **OpenAQ API v3** gives the latest readings and daily summaries. OpenAQ collects the data from the original providers and operators (CPCB, MPCB, BMC and IITM for these stations). We credit both OpenAQ and the operators.
 - OpenAQ says it only ingests openly licensed data and asks users to follow each original provider's terms. **We have not yet read each provider's own terms**, and the licence field in the API was empty for the station we checked. Check this before reusing or redistributing the data.
 - **Not used:** NASA POWER, CPCB's own site, IMD and Open-Meteo.
-- **Stations:** 23 Mumbai stations that reported within the last 7 days and have both a PM2.5 and a PM10 sensor. Navi Mumbai, Thane, Mira-Bhayandar and stations that stopped reporting are left out.
+- **Stations:** 28 Mumbai and Navi Mumbai stations (the forecast test uses only the 23 Mumbai ones) that reported within the last 7 days and have both a PM2.5 and a PM10 sensor. Thane, Mira-Bhayandar and stations that stopped reporting are left out.
 - **Sensors:** only the newer sensor of each station (from February 2025). Older sensors from 2019 to 2022 are not used. They stop in 2022, so there is a gap of about two years.
 - **Period:** daily data from 19 February 2025 until the date you run the download. About 21 months at the time of writing.
 - **Two stations are only 78 m apart** (Bandra Kurla Complex IITM and Kherwadi), so they are not independent evidence.

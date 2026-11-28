@@ -37,7 +37,7 @@ st.dataframe(table.rename(columns={"station": "Station", "model": "Model", "test
                                    "MAE": "MAE (µg/m³)", "RMSE": "RMSE (µg/m³)"}),
              hide_index=True, use_container_width=True)
 
-st.caption("Historical evaluation, not live | Test period: 1 Jul 2026 to 12 Nov 2026 | "
+st.caption("Historical evaluation, not live | 23 Mumbai stations only | Test period: 1 Jul 2026 to 12 Nov 2026 | "
            "Data: OpenAQ daily summaries after our cleaning | Models trained on the past and tested on the future.")
 
 st.subheader("How to read this")

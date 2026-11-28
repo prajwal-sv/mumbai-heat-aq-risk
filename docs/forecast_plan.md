@@ -25,3 +25,11 @@ Training rows: the original 23 stations plus 5 Navi Mumbai stations (6943, 34094
 
 The first frozen model stays the primary one. The second is reported beside it,
 and we do not switch the primary after seeing final results.
+
+## Note (28 Nov 2026)
+
+run_all.py was run after both candidates were recorded. Its pooled baseline, linear and
+forest scores included some target days after 12 Nov. The boosting candidates were not
+scored on those days. Candidate settings and the final test rule were not changed.
+
+Final check test stations: the 23 listed in docs/stations_config_23.json.
