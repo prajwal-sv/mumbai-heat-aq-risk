@@ -14,3 +14,4 @@
 | data/clean/ | Cleaned data and station settings |
 | models_saved/ | Model comparison results |
 | tests/ | Automatic checks |
+| pipeline/experiment_models.py | Practice test of extra models (not part of run_all.py) |
