@@ -12,32 +12,63 @@ NAMES = {"today": "Today's value", "yesterday": "Yesterday's value", "mean_7d": 
 
 @st.cache_data
 def fit():
-    df = pd.read_csv("data/clean/daily_clean_final.csv", parse_dates=["date_ist"])
-    pm = df[df["variable"] == "pm25"].pivot(index="date_ist", columns="station", values="clean_value")
-    pm = pm.reindex(pd.date_range(pm.index.min(), pm.index.max()))
-    parts = []
-    for station in pm.columns:
-        s = pm[station]
-        parts.append(pd.DataFrame({
-            "today": s, "yesterday": s.shift(1),
-            "mean_7d": s.rolling(7, min_periods=4).mean(), "tomorrow": s.shift(-1),
-        }).dropna())
-    data = pd.concat(parts)
-    train = data[data.index <= "2026-06-29"]          # same training days as the comparison
-    lin = LinearRegression().fit(train[INPUTS], train["tomorrow"])
-    rf = RandomForestRegressor(n_estimators=100, random_state=42).fit(train[INPUTS], train["tomorrow"])
+    daily_data = pd.read_csv(
+        "data/clean/daily_clean_final.csv",
+        parse_dates=["date_ist"],
+    )
+    pm25 = daily_data[daily_data["variable"] == "pm25"]
+    pm25 = pm25.pivot(
+        index="date_ist",
+        columns="station",
+        values="clean_value",
+    )
+
+    all_dates = pd.date_range(pm25.index.min(), pm25.index.max())
+    pm25 = pm25.reindex(all_dates)
+
+    station_tables = []
+    for station in pm25.columns:
+        station_pm25 = pm25[station]
+        station_data = pd.DataFrame({
+            "today": station_pm25,
+            "yesterday": station_pm25.shift(1),
+            "mean_7d": station_pm25.rolling(7, min_periods=4).mean(),
+            "tomorrow": station_pm25.shift(-1),
+        })
+        station_data = station_data.dropna()
+        station_tables.append(station_data)
+
+    model_data = pd.concat(station_tables)
+    train_data = model_data[model_data.index <= "2026-06-29"]
+
+    linear_model = LinearRegression()
+    linear_model.fit(train_data[INPUTS], train_data["tomorrow"])
+
+    forest_model = RandomForestRegressor(
+        n_estimators=100,
+        random_state=42,
+    )
+    forest_model.fit(train_data[INPUTS], train_data["tomorrow"])
+
     table = pd.DataFrame({
         "Input": [NAMES[i] for i in INPUTS],
-        "Linear Regression weight": lin.coef_.round(2),
-        "Random Forest importance": rf.feature_importances_.round(2),
+        "Linear Regression weight": linear_model.coef_.round(2),
+        "Random Forest importance": forest_model.feature_importances_.round(2),
     })
-    return table, len(train), train[INPUTS].corr().round(2).rename(index=NAMES, columns=NAMES)
 
-table, n, corr = fit()
+    correlations = train_data[INPUTS].corr().round(2)
+    correlations = correlations.rename(index=NAMES, columns=NAMES)
+    return table, len(train_data), correlations
+
+
+table, training_row_count, correlations = fit()
 st.dataframe(table, hide_index=True, use_container_width=True)
 top = table.sort_values("Random Forest importance", ascending=False).iloc[0]["Input"]
 st.write(f"The Random Forest relied most on: **{top}**.")
-st.caption(f"Trained on {n} station-days up to 29 Jun 2026, all six stations pooled | Source: OpenAQ daily data after cleaning")
+st.caption(
+    f"Trained on {training_row_count} station-days up to 29 Jun 2026, "
+    "all six stations pooled | Source: OpenAQ daily data after cleaning"
+)
 
 st.subheader("How to read this")
 st.markdown("""
@@ -55,4 +86,4 @@ st.markdown("""
 """)
 
 st.subheader("How much the inputs overlap (correlation, 1 = move together)")
-st.dataframe(corr, use_container_width=True)
+st.dataframe(correlations, use_container_width=True)

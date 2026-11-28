@@ -1,71 +1,127 @@
+import os
+
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
-
-# Step 1: read the cleaned data, one column per station, every calendar day
-df = pd.read_csv("data/clean/daily_clean_final.csv", parse_dates=["date_ist"])
-pm = df[df["variable"] == "pm25"].pivot(index="date_ist", columns="station", values="clean_value")
-pm = pm.reindex(pd.date_range(pm.index.min(), pm.index.max()))
-
-# Step 2: build the same inputs for each station, then stack them into one table
-parts = []
-for station in pm.columns:
-    s = pm[station]
-    d = pd.DataFrame({
-        "today": s,
-        "yesterday": s.shift(1),
-        "mean_7d": s.rolling(7, min_periods=4).mean(),
-        "tomorrow": s.shift(-1),
-    }).dropna()
-    d["station"] = station
-    parts.append(d)
-data = pd.concat(parts)
-
-# Step 3: split by time (same dates as before)
-train = data[data.index <= "2026-06-29"]
-test = data[data.index >= "2026-07-01"]
-inputs = ["today", "yesterday", "mean_7d"]
-
-def miss(actual, predicted):
-    error = actual - predicted
-    return round(float(error.abs().mean()), 1), round(float(np.sqrt((error ** 2).mean())), 1)
-
-# Step 4: one model for all stations
-lin = LinearRegression().fit(train[inputs], train["tomorrow"])
-rf = RandomForestRegressor(n_estimators=100, random_state=42).fit(train[inputs], train["tomorrow"])
-test = test.assign(lin=lin.predict(test[inputs]), rf=rf.predict(test[inputs]))
-
-print("train rows:", len(train), "| test rows:", len(test))
-print("ALL STATIONS  baseline:", miss(test["tomorrow"], test["today"]),
-      "| linear:", miss(test["tomorrow"], test["lin"]),
-      "| forest:", miss(test["tomorrow"], test["rf"]))
-
-# Step 5: the same scores, station by station (MAE, RMSE)
-for station in pm.columns:
-    t = test[test["station"] == station]
-    print(station, "| baseline:", miss(t["tomorrow"], t["today"]),
-          "| linear:", miss(t["tomorrow"], t["lin"]),
-          "| forest:", miss(t["tomorrow"], t["rf"]))
+from sklearn.linear_model import LinearRegression
 
 
-import os
-rows = []
-for station in pm.columns:
-    t = test[test["station"] == station]
-    for name, predicted in [("baseline", t["today"]), ("linear", t["lin"]), ("forest", t["rf"])]:
-        mae, rmse = miss(t["tomorrow"], predicted)
-        rows.append({"station": station, "model": name, "test_days": len(t), "MAE": mae, "RMSE": rmse})
-os.makedirs("models_saved", exist_ok=True)
-pd.DataFrame(rows).to_csv("models_saved/model_comparison.csv", index=False)
-print("Saved models_saved/model_comparison.csv")
+def make_model_data():
+    """Make one row per station and day for the forecast models."""
+    daily_data = pd.read_csv(
+        "data/clean/daily_clean_final.csv",
+        parse_dates=["date_ist"],
+    )
+
+    # Put each station's PM2.5 readings in its own column.
+    pm25 = daily_data[daily_data["variable"] == "pm25"]
+    pm25 = pm25.pivot(
+        index="date_ist",
+        columns="station",
+        values="clean_value",
+    )
+
+    # Add missing calendar days so gaps are not skipped.
+    all_dates = pd.date_range(pm25.index.min(), pm25.index.max())
+    pm25 = pm25.reindex(all_dates)
+
+    station_tables = []
+    for station in pm25.columns:
+        station_pm25 = pm25[station]
+        station_data = pd.DataFrame({
+            "today": station_pm25,
+            "yesterday": station_pm25.shift(1),
+            "mean_7d": station_pm25.rolling(7, min_periods=4).mean(),
+            "tomorrow": station_pm25.shift(-1),
+        })
+
+        # Use only days where every required value is available.
+        station_data = station_data.dropna()
+        station_data["station"] = station
+        station_tables.append(station_data)
+
+    return pd.concat(station_tables)
 
 
-# bkc_mpcb | baseline: (4.0, 5.2) | linear: (4.0, 5.3) | forest: (4.7, 6.5)
-# byculla | baseline: (2.9, 5.1) | linear: (3.3, 5.3) | forest: (3.3, 5.6)
-# ghatkopar | baseline: (4.7, 6.6) | linear: (4.8, 6.5) | forest: (5.4, 7.5)
-# kherwadi | baseline: (4.3, 6.7) | linear: (4.3, 6.6) | forest: (5.2, 8.5)
-# malad_west_iitm | baseline: (3.3, 4.9) | linear: (3.6, 5.3) | forest: (3.7, 5.3)
-# shivaji_nagar | baseline: (3.3, 4.5) | linear: (3.5, 4.7) | forest: (4.1, 5.4)
+def calculate_errors(actual_values, predicted_values):
+    """Return mean absolute error and root mean squared error."""
+    difference = actual_values - predicted_values
+    mae = difference.abs().mean()
+    rmse = np.sqrt((difference ** 2).mean())
+    return round(float(mae), 1), round(float(rmse), 1)
 
-    
+
+def main():
+    model_data = make_model_data()
+
+    # Train on older days and test on later days.
+    train_data = model_data[model_data.index <= "2026-06-29"]
+    test_data = model_data[model_data.index >= "2026-07-01"].copy()
+    input_columns = ["today", "yesterday", "mean_7d"]
+
+    linear_model = LinearRegression()
+    linear_model.fit(train_data[input_columns], train_data["tomorrow"])
+
+    forest_model = RandomForestRegressor(
+        n_estimators=100,
+        random_state=42,
+    )
+    forest_model.fit(train_data[input_columns], train_data["tomorrow"])
+
+    test_data["linear_prediction"] = linear_model.predict(
+        test_data[input_columns]
+    )
+    test_data["forest_prediction"] = forest_model.predict(
+        test_data[input_columns]
+    )
+
+    print("train rows:", len(train_data), "| test rows:", len(test_data))
+
+    actual_values = test_data["tomorrow"]
+    baseline_error = calculate_errors(actual_values, test_data["today"])
+    linear_error = calculate_errors(
+        actual_values,
+        test_data["linear_prediction"],
+    )
+    forest_error = calculate_errors(
+        actual_values,
+        test_data["forest_prediction"],
+    )
+
+    print(
+        "ALL STATIONS",
+        "| baseline:", baseline_error,
+        "| linear:", linear_error,
+        "| forest:", forest_error,
+    )
+
+    # Save the three model scores for each station.
+    results = []
+    for station in test_data["station"].unique():
+        station_data = test_data[test_data["station"] == station]
+        actual_values = station_data["tomorrow"]
+
+        predictions = [
+            ("baseline", station_data["today"]),
+            ("linear", station_data["linear_prediction"]),
+            ("forest", station_data["forest_prediction"]),
+        ]
+
+        for model_name, predicted_values in predictions:
+            mae, rmse = calculate_errors(actual_values, predicted_values)
+            results.append({
+                "station": station,
+                "model": model_name,
+                "test_days": len(station_data),
+                "MAE": mae,
+                "RMSE": rmse,
+            })
+
+    os.makedirs("models_saved", exist_ok=True)
+    results_table = pd.DataFrame(results)
+    results_table.to_csv("models_saved/model_comparison.csv", index=False)
+    print("Saved models_saved/model_comparison.csv")
+
+
+if __name__ == "__main__":
+    main()

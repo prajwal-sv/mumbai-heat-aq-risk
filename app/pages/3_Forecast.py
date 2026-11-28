@@ -4,7 +4,11 @@ import json
 import streamlit as st
 
 FILE = "models_saved/model_comparison.csv"
-NAMES = {"baseline": "Baseline (tomorrow = today)", "linear": "Linear Regression", "forest": "Random Forest"}
+MODEL_NAMES = {
+    "baseline": "Baseline (tomorrow = today)",
+    "linear": "Linear Regression",
+    "forest": "Random Forest",
+}
 
 st.title("Forecast: next-day PM2.5")
 st.caption("Question: can we predict tomorrow's daily average PM2.5 (IST day) better than simply copying today's value?")
@@ -15,24 +19,49 @@ if not os.path.exists(FILE):
 
 t = pd.read_csv(FILE)
 with open("data/clean/stations_config.json", encoding="utf-8") as f:
-    names = {k: c["name"] for k, c in json.load(f).items()}
-t["station"] = t["station"].map(names)
-mae = t.pivot(index="station", columns="model", values="MAE")
-rmse = t.pivot(index="station", columns="model", values="RMSE")
+    station_config = json.load(f)
+
+station_names = {}
+for station_id, station in station_config.items():
+    station_names[station_id] = station["name"]
+
+t["station"] = t["station"].map(station_names)
+mae_by_station = t.pivot(index="station", columns="model", values="MAE")
+rmse_by_station = t.pivot(index="station", columns="model", values="RMSE")
 
 # A model beats the baseline only if it is lower on BOTH MAE and RMSE
-winners = [(s, m) for s in mae.index for m in ["linear", "forest"]
-           if mae.loc[s, m] < mae.loc[s, "baseline"] and rmse.loc[s, m] < rmse.loc[s, "baseline"]]
+winners = []
+for station in mae_by_station.index:
+    for model in ["linear", "forest"]:
+        mae_is_better = (
+            mae_by_station.loc[station, model]
+            < mae_by_station.loc[station, "baseline"]
+        )
+        rmse_is_better = (
+            rmse_by_station.loc[station, model]
+            < rmse_by_station.loc[station, "baseline"]
+        )
+
+        if mae_is_better and rmse_is_better:
+            winners.append((station, model))
 
 if not winners:
     st.error("No forecast is shown. Neither model beat the baseline at any station.")
 else:
-    st.info("A model beat the baseline at: " + ", ".join(f"{s} ({NAMES[m]})" for s, m in winners)
-            + ". This is one test period only, so we do not show a forecast until it is checked on another.")
+    winner_names = []
+    for station, model in winners:
+        winner_names.append(f"{station} ({MODEL_NAMES[model]})")
+
+    st.info(
+        "A model beat the baseline at: "
+        + ", ".join(winner_names)
+        + ". This is one test period only, so we do not show a forecast "
+        "until it is checked on another."
+    )
 
 st.subheader("Model comparison (lower is better)")
 table = t.copy()
-table["model"] = table["model"].map(NAMES)
+table["model"] = table["model"].map(MODEL_NAMES)
 st.dataframe(table.rename(columns={"station": "Station", "model": "Model", "test_days": "Test days",
                                    "MAE": "MAE (µg/m³)", "RMSE": "RMSE (µg/m³)"}),
              hide_index=True, use_container_width=True)

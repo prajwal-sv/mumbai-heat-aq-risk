@@ -14,6 +14,11 @@
 | data/clean/ | Cleaned data and station settings |
 | models_saved/ | Model comparison results |
 | tests/ | Automatic checks |
-| pipeline/experiment_models.py | Practice test of extra models (not part of run_all.py) |
-| pipeline/experiment_add_navi.py | Builds station settings with Navi Mumbai (experiment) |
-| pipeline/experiment_tuning.py | Tunes boosting on practice months (experiment) |
+
+## Running the project
+
+Run `python run_all.py` to download data, clean it, and compare the forecast models.
+Run `streamlit run app/Home.py` to open the dashboard.
+
+Run `python pipeline/step2_choose_stations.py` only when you want to change
+which stations are included. It uses the station list downloaded by step 1.

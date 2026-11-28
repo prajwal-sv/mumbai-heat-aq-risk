@@ -45,11 +45,16 @@ All of these limits are our own choices, not official rules. They catch obvious 
 Blank days appear as breaks in the charts.
 """)
 
-df = pd.read_csv("data/clean/daily_clean_final.csv")
-flagged = df[df["suspect"]]
-counts = flagged.groupby(["station", "variable", "reason"]).size().reset_index(name="days flagged")
+daily_data = pd.read_csv("data/clean/daily_clean_final.csv")
+flagged_days = daily_data[daily_data["suspect"]]
+flagged_counts = (
+    flagged_days
+    .groupby(["station", "variable", "reason"])
+    .size()
+    .reset_index(name="days flagged")
+)
 st.subheader("Days we flagged and blanked")
-st.dataframe(counts, hide_index=True, use_container_width=True)
+st.dataframe(flagged_counts, hide_index=True, use_container_width=True)
 st.caption("Read live from the cleaned data file.")
 
 st.markdown("""
