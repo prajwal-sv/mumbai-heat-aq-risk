@@ -1,9 +1,11 @@
 import json
 import os
+import sys
 import pandas as pd
 
 # ---- Settings (my own choices, not official limits) ----
-with open("data/clean/stations_config.json", encoding="utf-8") as f:
+FOLDER = sys.argv[1] if len(sys.argv) > 1 else "data/clean"
+with open(f"{FOLDER}/stations_config.json", encoding="utf-8") as f:
     STATIONS = list(json.load(f).keys())
 VARIABLES = ["pm25", "pm10", "temperature"]
 MIN_COVERAGE = 75                   # a day needs 75% of its readings
@@ -58,8 +60,8 @@ df.loc[d, ["suspect", "reason"]] = [True, "far from other stations"]
 df["keep"] = df["usable"] & ~df["suspect"]
 df["clean_value"] = df["value"].where(df["keep"])
 
-df.to_csv("data/clean/daily_clean_final.csv", index=False)
-df[df["suspect"]].to_csv("data/clean/flagged_days_final.csv", index=False)
+df.to_csv(f"{FOLDER}/daily_clean_final.csv", index=False)
+df[df["suspect"]].to_csv(f"{FOLDER}/flagged_days_final.csv", index=False)
 
 # ---- 5. Report ----
 print("Stations read:", df["station"].nunique())

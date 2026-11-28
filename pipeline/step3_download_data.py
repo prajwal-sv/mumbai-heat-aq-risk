@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 import time
 import requests
 from datetime import datetime, timedelta, timezone
@@ -8,7 +9,8 @@ from dotenv import load_dotenv
 load_dotenv()
 headers = {"X-API-Key": os.getenv("OPENAQ_API_KEY")}
 
-with open("data/clean/stations_config.json", encoding="utf-8") as f:
+FOLDER = sys.argv[1] if len(sys.argv) > 1 else "data/clean"
+with open(f"{FOLDER}/stations_config.json", encoding="utf-8") as f:
     config = json.load(f)
 
 end = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%dT00:00:00Z")

@@ -15,3 +15,5 @@
 | models_saved/ | Model comparison results |
 | tests/ | Automatic checks |
 | pipeline/experiment_models.py | Practice test of extra models (not part of run_all.py) |
+| pipeline/experiment_add_navi.py | Builds station settings with Navi Mumbai (experiment) |
+| pipeline/experiment_tuning.py | Tunes boosting on practice months (experiment) |

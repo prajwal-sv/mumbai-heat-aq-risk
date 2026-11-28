@@ -4,3 +4,5 @@ venv/
 __pycache__/
 .streamlit/secrets.toml
 data/raw/*.json
+data/experiment/
+data/raw/*_metadata.md

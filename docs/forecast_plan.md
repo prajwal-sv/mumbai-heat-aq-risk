@@ -13,3 +13,15 @@ Final check, run once:
 - Test on target days 13 Nov 2026 to 31 Jan 2027.
 - Pass: MAE and RMSE both lower than the baseline and Linear Regression on the same rows.
 - If it fails, report that and show no forecast.
+
+## Second candidate (added 28 Nov 2026, before any final check)
+
+Tuning: 72 results on the same practice months, 38 passed. Best MAE / RMSE: 8.07 / 14.34.
+HistGradientBoostingRegressor(loss="absolute_error", learning_rate=0.1, max_depth=3,
+min_samples_leaf=20, max_iter=200, early_stopping=False, random_state=42)
+Inputs: today, yesterday, mean_7d.
+Training rows: the original 23 stations plus 5 Navi Mumbai stations (6943, 3409471,
+3409475, 3409477, 3409487). Test rows: the original 23 stations only.
+
+The first frozen model stays the primary one. The second is reported beside it,
+and we do not switch the primary after seeing final results.
