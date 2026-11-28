@@ -10,7 +10,7 @@ st.title("Forecast: next-day PM2.5")
 st.caption("Question: can we predict tomorrow's daily average PM2.5 (IST day) better than simply copying today's value?")
 
 if not os.path.exists(FILE):
-    st.warning("The comparison table is missing. Run models\\pooled_model.py with the save lines first.")
+    st.warning("The comparison table is missing. Run pipeline/step5_test_forecast.py first.")
     st.stop()
 
 t = pd.read_csv(FILE)
@@ -37,7 +37,7 @@ st.dataframe(table.rename(columns={"station": "Station", "model": "Model", "test
                                    "MAE": "MAE (µg/m³)", "RMSE": "RMSE (µg/m³)"}),
              hide_index=True, use_container_width=True)
 
-st.caption("Historical evaluation, not live | Test period: 1 Jul 2026 to early Nov 2026 | "
+st.caption("Historical evaluation, not live | Test period: 1 Jul 2026 to 12 Nov 2026 | "
            "Data: OpenAQ daily summaries after our cleaning | Models trained on the past and tested on the future.")
 
 st.subheader("How to read this")
@@ -52,7 +52,7 @@ st.markdown("""
 These are our best guesses. We have not tested them.
 - PM2.5 changes slowly from one day to the next, so copying today is already a strong forecast.
 - The test period is mostly monsoon, when PM2.5 is low and smooth. It contains no winter.
-- We have about 20 months of data and some gaps, which is little for a model to learn from.
+- We have about 21 months of data and some gaps, which is little for a model to learn from.
 """)
 
 st.subheader("Limitations")

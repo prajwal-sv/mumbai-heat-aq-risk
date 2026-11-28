@@ -51,11 +51,12 @@ flowchart LR
 
 `python run_all.py` runs these steps in order:
 
-1. `src/ingest/openaq_locations.py` downloads the station list near Mumbai.
-2. `src/ingest/build_stations_config.py` picks the stations and sensors and writes `data/clean/stations_config.json`.
-3. `src/ingest/download_daily.py` downloads the daily summaries and saves them untouched in `data/raw/`, each with a `_metadata.md` note (source, URL, download time, sensor).
-4. `src/cleaning/build_clean.py` flags suspect days and writes `data/clean/daily_clean_final.csv`.
-5. `models/pooled_model.py` trains the models and writes `models_saved/model_comparison.csv`.
+1. `pipeline/step1_find_stations.py` downloads the station list near Mumbai.
+2. `pipeline/step3_download_data.py` downloads daily summaries into `data/raw/`, with metadata notes.
+3. `pipeline/step4_clean_data.py` flags suspect days and writes `data/clean/daily_clean_final.csv`.
+4. `pipeline/step5_test_forecast.py` compares the models and writes `models_saved/model_comparison.csv`.
+
+To change the stations, run step 1, then `pipeline/step2_choose_stations.py`, then `run_all.py`.
 
 ## Data cleaning rules
 
@@ -108,16 +109,16 @@ By station, Linear Regression beat the baseline on both MAE and RMSE at 5 of 23 
 ## Project structure
 
 ```
-app/                     Streamlit app: Home.py and pages/
-src/ingest/              station list, station config, daily download
-src/cleaning/            build_clean.py (flag, never fill)
-models/                  baseline.py, compare_models.py, pooled_model.py
-models_saved/            model_comparison.csv
-data/raw/                downloaded files, never edited (not on GitHub)
+app/                     website: Home.py and pages/
+pipeline/                data and model steps (step1 to step5)
+data/raw/                downloaded data, never edited (JSON files are no longer tracked)
 data/clean/              cleaned data and stations_config.json
+models_saved/            model_comparison.csv
 tests/                   5 automated tests
+old/                     old experiments, not used by run_all.py
 notebooks/               exploration
-run_all.py               one command to rebuild everything
+run_all.py               runs pipeline steps 1, 3, 4 and 5
+PROJECT_MAP.md           what each file does
 requirements.txt         short package list used for deployment
 requirements-full.txt    full list of my local environment
 ```

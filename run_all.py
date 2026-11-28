@@ -2,16 +2,16 @@ import os
 import subprocess
 import sys
 
-# make sure the folders exist (Git does not keep empty folders)
+# make sure the folders exist
 for folder in ["data/raw", "data/clean", "models_saved"]:
     os.makedirs(folder, exist_ok=True)
 
+# step 2 is not here: run it only when you want to change the stations
 steps = [
-    "src/ingest/openaq_locations.py",      # list of stations
-    "src/ingest/download_daily.py",        # 18 daily files, saved untouched
-    "src/cleaning/build_clean.py",         # flag bad days, never fill
-    "src/cleaning/make_stations_file.py",  # station positions for the map
-    "models/pooled_model.py",              # model comparison table
+    "pipeline/step1_find_stations.py",
+    "pipeline/step3_download_data.py",
+    "pipeline/step4_clean_data.py",
+    "pipeline/step5_test_forecast.py",
 ]
 
 for step in steps:

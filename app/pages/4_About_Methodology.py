@@ -5,19 +5,18 @@ st.title("About & Methodology")
 
 st.header("What this app does")
 st.markdown("""
-Shows PM2.5, PM10 and temperature from six monitoring stations in Mumbai, with charts, a map, and a test of
+Shows PM2.5, PM10 and temperature from 23 monitoring stations in Mumbai, with charts, a map, and a test of
 whether a simple model can forecast next-day PM2.5. Every card and chart shows its source and how fresh it is.
 """)
 
 st.header("Data sources")
 st.markdown("""
 - **OpenAQ (API v3):** latest readings and daily summaries. OpenAQ collects the data from station operators:
-  MPCB, BMC and IITM for the six stations used here. Free tier: 60 requests per minute.
+  MPCB, BMC and IITM for the stations used here. Free tier: 60 requests per minute.
 - **Not used yet:** NASA POWER (weather, delayed 2 to 7 days), CPCB, IMD and Open-Meteo.
 
 - **Not used:** older sensors from 2019 to 2022. They stop in 2022 and the new ones start in February 2025,
   so there is a gap of about two years.
-- **Period:** daily data from 19 Feb 2025 to early Nov 2026, about 20 months.
 
 - **Credit:** data come from OpenAQ and the original providers and operators (CPCB, MPCB, BMC, IITM). OpenAQ
   says it only ingests openly licensed data and asks users to credit both OpenAQ and the original source. We have not
@@ -58,6 +57,7 @@ st.markdown("""
 - Many temperature sensors report stuck or impossible values. Four stations have no clean temperature days at all.
 - Several stations have PM readings that are zero or far above their neighbors. These days are blanked.
 - No station has a clean PM2.5 value on 3 and 4 Nov 2026. We do not know why.
+
 **Not explained, and left in the data:**
 - Shivaji Nagar's November 2025 PM2.5 is much higher than at the other stations. It may be real or a sensor problem.
 - Ghatkopar's temperature runs about 4 °C warmer than Byculla's. We did not adjust it.
@@ -86,10 +86,10 @@ st.markdown("""
 
 st.header("Limitations")
 st.markdown("""
-- About 20 months of data and only one winter.
-- The test period (July to early November 2026) is mostly monsoon and contains no winter.
+- About 21 months of data and only one winter.
+- The test period (1 July to 12 November 2026) is mostly monsoon and contains no winter.
 - The 1 July split date is our own choice, and we did not try other dates.
-- Six stations are not the whole city.
+- 23 stations are not the whole city.
 - Model patterns show links, not causes. Correlation is not causation.
 - Not built yet: the question-and-answer assistant and the risk indicator.
 """)
