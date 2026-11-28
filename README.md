@@ -115,7 +115,6 @@ data/raw/                downloaded data, never edited (JSON files are no longer
 data/clean/              cleaned data and stations_config.json
 models_saved/            model_comparison.csv
 tests/                   5 automated tests
-old/                     old experiments, not used by run_all.py
 notebooks/               exploration
 run_all.py               runs pipeline steps 1, 3, 4 and 5
 PROJECT_MAP.md           what each file does

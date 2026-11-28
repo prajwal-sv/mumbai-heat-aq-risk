@@ -14,4 +14,3 @@
 | data/clean/ | Cleaned data and station settings |
 | models_saved/ | Model comparison results |
 | tests/ | Automatic checks |
-| old/ | Old experiments, not used by run_all.py |
